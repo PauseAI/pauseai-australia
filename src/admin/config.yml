@@ -1,14 +1,21 @@
 # Decap CMS: edit the site's pages in the browser at https://pauseai.org.au/admin/
 # Sign-in is with GitHub (through Netlify's GitHub OAuth provider on the pauseai-australia site).
-# Anyone with write access to PauseAI/pauseai-australia can publish: saving commits straight to main,
-# and Netlify updates the live site a minute or two later.
+# Same settings as pauseai.info's Decap (PauseAI/pauseai-cms): editorial workflow, open authoring, squash merges.
+# Editors with write access to PauseAI/pauseai-australia publish themselves (Draft, Ready, Publish);
+# anyone else with a GitHub account can propose a change, which opens a pull request for an editor to merge.
 backend:
   name: github
   repo: PauseAI/pauseai-australia
   branch: main
+  open_authoring: true
+  squash_merges: true
   commit_messages:
     update: "Update {{collection}} “{{slug}}” (via Decap CMS)"
     uploadMedia: "Upload “{{path}}” (via Decap CMS)"
+
+publish_mode: editorial_workflow
+editor:
+  preview: false
 
 site_url: https://pauseai.org.au
 display_url: https://pauseai.org.au
