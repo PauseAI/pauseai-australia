@@ -4,6 +4,17 @@ The website of PauseAI Australia, at [pauseai.org.au](https://pauseai.org.au). R
 
 ## Editing a page
 
+### In the browser (easiest)
+
+1. Go to [pauseai.org.au/admin](https://pauseai.org.au/admin/) and sign in with GitHub.
+2. Pick a page (Home, Why Australia, Our progress), edit the text, and click **Save**.
+3. Set its status to **Ready**, then click **Publish** (editors with write access to this repository; ask PauseAI Global's infrastructure team for it). The live site updates a minute or two later.
+4. Without write access, saving proposes the change as a pull request for an editor to merge.
+
+Images uploaded there go in `src/australia/`.
+
+### On GitHub
+
 Each page is a Markdown file in `src/`:
 
 | Page | File |

@@ -1,5 +1,6 @@
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/australia");
   eleventyConfig.addPassthroughCopy("src/style.css");
+  eleventyConfig.addPassthroughCopy("src/admin");
   return { dir: { input: "src", output: "_site" }, markdownTemplateEngine: false };
 }
