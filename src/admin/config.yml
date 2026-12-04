@@ -1,0 +1,39 @@
+# Decap CMS: edit the site's pages in the browser at https://pauseai.org.au/admin/
+# Sign-in is with GitHub (through Netlify's GitHub OAuth provider on the pauseai-australia site).
+# Anyone with write access to PauseAI/pauseai-australia can publish: saving commits straight to main,
+# and Netlify updates the live site a minute or two later.
+backend:
+  name: github
+  repo: PauseAI/pauseai-australia
+  branch: main
+  commit_messages:
+    update: "Update {{collection}} “{{slug}}” (via Decap CMS)"
+    uploadMedia: "Upload “{{path}}” (via Decap CMS)"
+
+site_url: https://pauseai.org.au
+display_url: https://pauseai.org.au
+
+media_folder: src/australia
+public_folder: /australia
+
+collections:
+  - name: pages
+    label: Pages
+    files:
+      - name: home
+        label: Home
+        file: src/index.md
+        fields: &page_fields
+          - { label: Title, name: title, widget: string }
+          - { label: Description (for search engines and link previews), name: description, widget: string }
+          - { label: Layout, name: layout, widget: hidden }
+          - { label: Address, name: permalink, widget: hidden }
+          - { label: Page text, name: body, widget: markdown, modes: [raw, rich_text] }
+      - name: detail
+        label: Why Australia
+        file: src/detail.md
+        fields: *page_fields
+      - name: progress
+        label: Our progress
+        file: src/progress.md
+        fields: *page_fields
