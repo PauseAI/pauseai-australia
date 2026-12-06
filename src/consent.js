@@ -1,18 +1,26 @@
 // Cookie consent for analytics.
 //
-// Google Tag Manager (and through it Google Analytics) is only loaded after the
-// visitor clicks "Accept". Until then, and after "Decline", no Google script is
-// requested and no analytics cookie is set. The choice is kept in localStorage
-// and can be changed from the "Cookie settings" link in the footer.
+// Google Analytics is only loaded after the visitor clicks "Accept". Until
+// then, and after "Decline", no analytics script is requested and no analytics
+// cookie is set. The choice is kept in localStorage and can be changed from
+// "Cookie settings" in the footer.
 //
-// Without JavaScript nothing is loaded (there is deliberately no <noscript>
-// GTM iframe: it would track without asking).
+// It sends to PauseAI's Google Analytics 4 property (the one pauseai.info
+// uses), loaded directly with gtag.js rather than through pauseai.info's Google
+// Tag Manager container: that container also holds Google Ads tags, and its GA
+// tag only fires on pauseai.info. Analytics only: advertising storage, ad
+// personalisation and Google signals stay off.
+//
+// Without JavaScript nothing is loaded.
 (function (root) {
-  var GTM_ID = "GTM-MZS328RW";
+  var GA_ID = "G-VRJ4J53FC8";
   var STORAGE_KEY = "pauseai-au-analytics-consent";
+  // Only the live site reports; deploy previews and localhost don't.
+  var PRODUCTION_HOSTS = ["pauseai.org.au", "www.pauseai.org.au"];
 
   function init(win, doc) {
     var banner = null;
+    var returnFocusTo = null;
 
     function readChoice() {
       try {
@@ -31,28 +39,34 @@
       }
     }
 
-    function loadGtm() {
-      if (win.__pauseaiGtmLoaded) return;
-      win.__pauseaiGtmLoaded = true;
+    function gtag() {
       win.dataLayer = win.dataLayer || [];
-      function gtag() {
-        win.dataLayer.push(arguments);
-      }
-      // Consent Mode: analytics only, never advertising.
+      win.dataLayer.push(arguments);
+    }
+
+    function loadAnalytics() {
+      if (win.__pauseaiAnalyticsLoaded) return;
+      if (PRODUCTION_HOSTS.indexOf(win.location.hostname) === -1) return;
+      win.__pauseaiAnalyticsLoaded = true;
+      win.gtag = gtag;
       gtag("consent", "default", {
         analytics_storage: "granted",
         ad_storage: "denied",
         ad_user_data: "denied",
         ad_personalization: "denied",
       });
-      win.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+      gtag("js", new Date());
+      gtag("config", GA_ID, {
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+      });
       var s = doc.createElement("script");
       s.async = true;
-      s.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM_ID;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
       doc.head.appendChild(s);
     }
 
-    // Remove Google Analytics cookies (_ga, _ga_<id>) set on this site.
+    // Remove Google Analytics cookies set on this site.
     function clearAnalyticsCookies() {
       var names = String(doc.cookie || "")
         .split(";")
@@ -60,37 +74,42 @@
           return c.split("=")[0].trim();
         })
         .filter(function (n) {
-          return n === "_ga" || n.indexOf("_ga_") === 0;
+          return n === "_ga" || n.indexOf("_ga_") === 0 || n === "_gid" || n.indexOf("_gat") === 0;
         });
       var host = win.location.hostname;
       var domains = ["", host, "." + host.replace(/^www\./, "")];
       names.forEach(function (n) {
         domains.forEach(function (d) {
-          doc.cookie =
-            n + "=; path=/; max-age=0" + (d ? "; domain=" + d : "");
+          doc.cookie = n + "=; path=/; max-age=0" + (d ? "; domain=" + d : "");
         });
       });
     }
 
     function closeBanner() {
-      if (banner) {
-        banner.remove();
-        banner = null;
-      }
+      if (!banner) return;
+      banner.remove();
+      banner = null;
+      doc.body.style.paddingBottom = "";
+      if (returnFocusTo && returnFocusTo.focus) returnFocusTo.focus();
+      returnFocusTo = null;
     }
 
     function accept() {
       saveChoice("granted");
       closeBanner();
-      loadGtm();
+      loadAnalytics();
     }
 
     function decline() {
-      var wasLoaded = !!win.__pauseaiGtmLoaded;
+      var wasLoaded = !!win.__pauseaiAnalyticsLoaded;
       saveChoice("denied");
       closeBanner();
+      if (wasLoaded) {
+        // Stop the running tag writing cookies again before the page goes.
+        gtag("consent", "update", { analytics_storage: "denied" });
+      }
       clearAnalyticsCookies();
-      // GTM can't be unloaded from a running page: reload so it stops.
+      // gtag can't be unloaded from a running page: reload so it stops.
       if (wasLoaded) win.location.reload();
     }
 
@@ -103,8 +122,9 @@
       return b;
     }
 
-    function openBanner() {
+    function openBanner(opener) {
       if (banner) return;
+      var current = readChoice();
       banner = doc.createElement("div");
       banner.className = "consent-banner";
       banner.setAttribute("role", "region");
@@ -112,28 +132,41 @@
       var text = doc.createElement("p");
       text.textContent =
         "May we use Google Analytics cookies to see how people find this site? " +
-        "Nothing is tracked unless you accept.";
+        "Nothing is tracked unless you accept." +
+        (current === "granted" ? " (You have accepted.)" : current === "denied" ? " (You have declined.)" : "");
       var actions = doc.createElement("div");
       actions.className = "consent-actions";
-      actions.appendChild(button("Accept", accept, true));
+      var acceptBtn = button("Accept", accept, true);
+      actions.appendChild(acceptBtn);
       actions.appendChild(button("Decline", decline, false));
       banner.appendChild(text);
       banner.appendChild(actions);
       doc.body.appendChild(banner);
+      // Keep the end of the page (footer, Privacy link) reachable above the banner.
+      if (banner.offsetHeight) doc.body.style.paddingBottom = banner.offsetHeight + "px";
+      if (opener) {
+        // Opened from Cookie settings: move focus in, and back out on close.
+        returnFocusTo = opener;
+        if (acceptBtn.focus) acceptBtn.focus();
+      }
     }
 
-    // Footer "Cookie settings" links reopen the banner.
+    // Footer "Cookie settings" buttons: shown only when this script runs.
     var openers = doc.querySelectorAll("[data-consent-open]");
     for (var i = 0; i < openers.length; i++) {
-      openers[i].onclick = function (e) {
-        if (e && e.preventDefault) e.preventDefault();
-        openBanner();
-      };
+      (function (el) {
+        el.hidden = false;
+        el.onclick = function (e) {
+          if (e && e.preventDefault) e.preventDefault();
+          openBanner(el);
+        };
+      })(openers[i]);
     }
 
     var choice = readChoice();
-    if (choice === "granted") loadGtm();
-    else if (choice === null) openBanner();
+    if (choice === "granted") loadAnalytics();
+    else if (choice === "denied") clearAnalyticsCookies();
+    else openBanner(null);
 
     var api = {
       accept: accept,
@@ -146,7 +179,7 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { init: init, GTM_ID: GTM_ID, STORAGE_KEY: STORAGE_KEY };
+    module.exports = { init: init, GA_ID: GA_ID, STORAGE_KEY: STORAGE_KEY };
   } else {
     init(root, root.document);
   }

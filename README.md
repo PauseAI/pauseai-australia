@@ -43,7 +43,9 @@ Then open http://localhost:8080.
 
 ## Analytics
 
-The site uses PauseAI's Google Tag Manager container (`GTM-MZS328RW`, the same one as pauseai.info), which sends visits to PauseAI's Google Analytics property. It only loads after a visitor clicks **Accept** on the cookie banner (`src/consent.js`); until then, or after **Decline**, nothing from Google is loaded. Visitors can change their choice from **Cookie settings** in the footer. To see this site's traffic in Google Analytics, filter reports by hostname `pauseai.org.au`. UTM parameters on links and QR codes (e.g. `?utm_source=flyer&utm_medium=qr`) are recorded for visitors who accept.
+Visits are counted in PauseAI's Google Analytics property (`G-VRJ4J53FC8`, the same one as pauseai.info), loaded directly by `src/consent.js`. It only loads after a visitor clicks **Accept** on the cookie banner; until then, or after **Decline**, no analytics script runs and no analytics cookie is set. Visitors can change their choice from **Cookie settings** in the footer. Only the live site reports: deploy previews and `localhost` show the banner but never load Google Analytics.
+
+To see this site's traffic in Google Analytics, filter reports by hostname `pauseai.org.au`. UTM parameters on links and QR codes (e.g. `?utm_source=flyer&utm_medium=qr`) are recorded when the visitor accepts on the page they arrived at.
 
 `npm test` builds the site and runs the tests in `test/`.
 
