@@ -1,15 +1,103 @@
-:root { --fg:#1d1d1f; --bg:#fff; --accent:#e67e22; --muted:#555; --rule:#e5e5e5; }
-@media (prefers-color-scheme: dark) { :root { --fg:#eee; --bg:#141414; --muted:#aaa; --rule:#333; } }
+/* PauseAI Australia: PauseAI's brand (from pauseai.info, PauseAI/pauseai-website
+   src/styles/styles.css), as plain CSS for this small static site. */
+
+/* Fonts, self-hosted (from @fontsource; licences in /fonts). */
+@font-face { font-family: "Roboto Slab"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/roboto-slab-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Roboto Slab"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/roboto-slab-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Saira Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/saira-condensed-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --font-body: "Roboto Slab", Georgia, serif;
+  --font-heading: "Saira Condensed", "Arial Narrow", Impact, sans-serif;
+  --page-width: 40rem;
+  --header-width: 48rem;
+
+  --brand: #f68b1e;                   /* pauseai.info --t-color-main */
+  --brand-subtle: hsl(32, 100%, 35%); /* darker orange, readable on white */
+  --brand-text: var(--brand-subtle);  /* orange for text: #f68b1e on white is only 2.4:1 */
+  --text: #000;
+  --text-2: hsl(32, 0%, 25%);
+  --bg: #fff;
+  --rule: #e5e7eb;
+
+  /* Older names, kept for anything that still uses them */
+  --fg: var(--text);
+  --accent: var(--brand);
+  --muted: var(--text-2);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand-subtle: hsl(32, 100%, 75%);
+    --brand-text: var(--brand);
+    --text: #fff;
+    --text-2: hsl(32, 0%, 67%);
+    --bg: #000;
+    --rule: hsl(0, 0%, 20%);
+  }
+}
+
 * { box-sizing: border-box; }
-body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height:1.6; color:var(--fg); background:var(--bg); }
-.site-header, main, .site-footer { max-width: 52rem; margin: 0 auto; padding: 1rem max(16px, env(safe-area-inset-left)); }
-.site-header { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between; border-bottom:1px solid var(--rule); }
-.brand { font-weight:700; font-size:1.2rem; color:var(--fg); text-decoration:none; }
-nav { display:flex; flex-wrap:wrap; gap:1rem; }
-nav a { color:var(--fg); }
-a { color: var(--accent); }
-img { max-width:100%; height:auto; }
-iframe { max-width:100%; }
-blockquote { border-left:3px solid var(--accent); margin:1rem 0; padding-left:1rem; color:var(--muted); }
-.button { display:inline-block; background:var(--accent); color:#fff; padding:10px 20px; border-radius:5px; text-decoration:none; font-weight:bold; }
-.site-footer { border-top:1px solid var(--rule); color:var(--muted); font-size:.9rem; margin-top:2rem; }
+html { font-size: 112.5%; }
+body { margin: 0; font-family: var(--font-body); line-height: 1.6; color: var(--text); background: var(--bg); }
+::selection { background: var(--brand); color: #000; }
+
+/* Header: logo left, nav right, like pauseai.info */
+.site-header { max-width: var(--header-width); margin: 0 auto; padding: 1.25rem max(16px, env(safe-area-inset-left)); display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: .6rem; color: var(--text); text-decoration: none; }
+.brand svg { display: block; width: min(9.5rem, 42vw); height: auto; }
+.brand-logo-text { fill: var(--text); }
+.brand-country { font-family: var(--font-heading); font-weight: 700; font-size: 1.35rem; line-height: 1; text-transform: uppercase; letter-spacing: .02em; padding-left: .6rem; border-left: 3px solid var(--brand); }
+nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+nav a { font-family: var(--font-heading); font-weight: 700; font-size: 1.15rem; text-transform: uppercase; color: var(--text); text-decoration: none; white-space: nowrap; }
+nav a:hover { color: var(--brand-text); text-decoration: underline; }
+nav a[aria-current="page"] { color: var(--brand-subtle); }
+nav a.c2a { color: var(--brand-text); }
+
+main { max-width: var(--page-width); margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 2rem; }
+
+h1, h2, h3, h4, h5 { font-family: var(--font-heading); font-weight: 700; line-height: 1.05; }
+h1 { font-size: 3rem; margin: 1.5rem 0; }
+h2 { font-size: 2rem; margin: 2.5rem 0 1rem; }
+h3 { font-size: 1.5rem; margin: 2rem 0 .75rem; }
+@media (max-width: 40rem) { h1 { font-size: 2.2rem; } h2 { font-size: 1.6rem; } }
+@media (max-width: 360px) { .brand-country { font-size: 1.1rem; } nav { gap: .25rem 1rem; } }
+
+a { color: var(--brand-subtle); }
+a:hover { color: var(--brand-text); }
+img { max-width: 100%; height: auto; border-radius: 8px; }
+iframe { max-width: 100%; border-radius: 8px; }
+ul, ol { padding-left: 1.5rem; }
+li { margin: .3rem 0; }
+blockquote { border-left: 4px solid var(--brand); margin: 1.5rem 0; padding-left: 1rem; font-style: italic; color: var(--text-2); }
+
+/* Buttons: orange, heading font, like pauseai.info. The second selector catches
+   the buttons written with inline styles (the old #e67e22 orange) in the page
+   content (src/*.md), so they match without editing the content; !important is
+   needed to beat inline styles. */
+.button,
+main a[style*="e67e22" i] {
+  display: inline-block;
+  background: var(--brand) !important;
+  color: #000 !important;
+  font-family: var(--font-heading);
+  font-weight: 700 !important;
+  font-size: 1.15rem;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: .5rem 1.25rem !important;
+  border-radius: 10px !important;
+}
+.button:hover,
+main a[style*="e67e22" i]:hover { text-decoration: underline; }
+
+/* Footer: join call to action, orange bar, small print, like pauseai.info */
+.site-footer { max-width: var(--header-width); margin: 3rem auto 0; padding: 1.5rem max(16px, env(safe-area-inset-left)) 2rem; color: var(--text-2); font-size: .85rem; }
+.footer-join { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; align-items: center; }
+.site-footer .footer-join a { font-family: var(--font-heading); font-weight: 700; font-size: 1.3rem; text-transform: uppercase; color: var(--text); text-decoration: none; }
+.site-footer .footer-join a:hover { color: var(--brand-text); }
+.footer-bar { height: 3px; background: var(--brand); margin: .5rem 0 1rem; }
+.site-footer p { margin: .4rem 0; }
+.site-footer a { color: var(--text-2); }
+.site-footer a:hover { color: var(--brand-text); }
