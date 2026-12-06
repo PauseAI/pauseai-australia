@@ -1,6 +1,6 @@
 ---
-title: "Australia's role in pausing"
-description: "More information about the Australian chapter of PauseAI"
+title: Australia's role in pausing
+description: More information about the Australian chapter of PauseAI
 layout: base.njk
 permalink: /detail/
 ---
@@ -52,5 +52,5 @@ We acknowledge that not everyone agrees about the risk of an AI catastrophe. We 
 It is [psychologically difficult](https://pauseai.info/psychology-of-x-risk) to think about potential catastrophes. Many people assume that the risks are out of their control and therefore not worth worrying about. Yet, anyone can take action right now by speaking up. We think it's better to act than to simply worry.
 
 <div style="text-align:center; margin:2rem 0;">
-<a href="https://pauseai.info/" style="display:inline-block; background-color:#e67e22; color:white; padding:10px 20px; border-radius:5px; text-decoration:none; font-weight:bold;">Back to Australia homepage</a>
+<a href="https://pauseai.org.au/" style="display:inline-block; background-color:#e67e22; color:white; padding:10px 20px; border-radius:5px; text-decoration:none; font-weight:bold;">Back to Australia homepage</a>
 </div>
