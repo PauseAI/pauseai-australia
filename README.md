@@ -41,6 +41,12 @@ npm run dev
 
 Then open http://localhost:8080.
 
+## Analytics
+
+The site uses PauseAI's Google Tag Manager container (`GTM-MZS328RW`, the same one as pauseai.info), which sends visits to PauseAI's Google Analytics property. It only loads after a visitor clicks **Accept** on the cookie banner (`src/consent.js`); until then, or after **Decline**, nothing from Google is loaded. Visitors can change their choice from **Cookie settings** in the footer. To see this site's traffic in Google Analytics, filter reports by hostname `pauseai.org.au`. UTM parameters on links and QR codes (e.g. `?utm_source=flyer&utm_medium=qr`) are recorded for visitors who accept.
+
+`npm test` builds the site and runs the tests in `test/`.
+
 ## Domains
 
 - `pauseai.org.au` is the site.
