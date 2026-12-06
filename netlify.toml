@@ -1,5 +1,6 @@
 [build]
-  command = "npm run build"
+  # npm test builds the site, then runs the tests in test/; a failing test stops the deploy
+  command = "npm test"
   publish = "_site"
 
 # pauseai.au (added as a domain alias in Netlify) goes to the main domain
