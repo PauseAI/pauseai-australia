@@ -54,7 +54,7 @@ function page({ stored = null, cookies = "", storageThrows = false, hostname = "
   const api = init(win, doc);
   return {
     api, win, doc, store, cookieWrites, settingsLink,
-    gaScripts: () => find(doc.head, (n) => n.tagName === "SCRIPT" && String(n.src).includes("googletagmanager.com")),
+    gaScripts: () => find(doc.head, (n) => n.tagName === "SCRIPT" && String(n.src).startsWith("https://www.googletagmanager.com/")),
     pushed: () => (win.dataLayer || []).map((a) => Array.from(a)),
     banner: () => find(doc.body, (n) => n.className === "consent-banner")[0],
     buttons: () => find(doc.body, (n) => n.tagName === "BUTTON"),
