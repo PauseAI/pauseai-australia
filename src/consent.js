@@ -5,20 +5,22 @@
 // cookie is set. The choice is kept in localStorage and can be changed from
 // "Cookie settings" in the footer.
 //
-// It sends to PauseAI's Google Analytics 4 property (the one pauseai.info
-// uses), loaded directly with gtag.js rather than through pauseai.info's Google
-// Tag Manager container: that container also holds Google Ads tags, and its GA
-// tag only fires on pauseai.info. Analytics only: advertising storage, ad
+// The Google Analytics 4 measurement ID comes from src/_data/site.json
+// (gaMeasurementId), passed in as data-ga-id on this script's <script> tag.
+// GA is loaded directly with gtag.js, not through pauseai.info's Google Tag
+// Manager container (that container also holds Google Ads tags, and its GA tag
+// only fires on pauseai.info). Analytics only: advertising storage, ad
 // personalisation and Google signals stay off.
 //
 // Without JavaScript nothing is loaded.
 (function (root) {
-  var GA_ID = "G-VRJ4J53FC8";
   var STORAGE_KEY = "pauseai-au-analytics-consent";
   // Only the live site reports; deploy previews and localhost don't.
   var PRODUCTION_HOSTS = ["pauseai.org.au", "www.pauseai.org.au"];
 
   function init(win, doc) {
+    var tag = doc.querySelector("script[data-ga-id]");
+    var gaId = tag ? tag.getAttribute("data-ga-id") : "";
     var banner = null;
     var returnFocusTo = null;
 
@@ -46,6 +48,7 @@
 
     function loadAnalytics() {
       if (win.__pauseaiAnalyticsLoaded) return;
+      if (!/^G-[A-Z0-9]+$/.test(gaId)) return; // no (valid) ID configured
       if (PRODUCTION_HOSTS.indexOf(win.location.hostname) === -1) return;
       win.__pauseaiAnalyticsLoaded = true;
       win.gtag = gtag;
@@ -56,13 +59,13 @@
         ad_personalization: "denied",
       });
       gtag("js", new Date());
-      gtag("config", GA_ID, {
+      gtag("config", gaId, {
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
       });
       var s = doc.createElement("script");
       s.async = true;
-      s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + gaId;
       doc.head.appendChild(s);
     }
 
@@ -179,7 +182,7 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { init: init, GA_ID: GA_ID, STORAGE_KEY: STORAGE_KEY };
+    module.exports = { init: init, STORAGE_KEY: STORAGE_KEY };
   } else {
     init(root, root.document);
   }

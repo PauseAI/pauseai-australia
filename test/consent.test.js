@@ -8,7 +8,8 @@ import { readFileSync } from "node:fs";
 const source = readFileSync(new URL("../src/consent.js", import.meta.url), "utf8");
 const mod = { exports: {} };
 new Function("module", source)(mod);
-const { init, GA_ID, STORAGE_KEY } = mod.exports;
+const { init, STORAGE_KEY } = mod.exports;
+const GA_ID = "G-TEST123";
 
 function el(tag) {
   return {
@@ -31,7 +32,7 @@ function find(node, pred, out = []) {
   return out;
 }
 
-function page({ stored = null, cookies = "", storageThrows = false, hostname = "pauseai.org.au" } = {}) {
+function page({ stored = null, cookies = "", storageThrows = false, hostname = "pauseai.org.au", gaId = GA_ID } = {}) {
   const store = new Map(stored ? [[STORAGE_KEY, stored]] : []);
   const cookieWrites = [];
   const settingsLink = el("button");
@@ -41,6 +42,7 @@ function page({ stored = null, cookies = "", storageThrows = false, hostname = "
     body: el("body"),
     createElement: el,
     querySelectorAll: (sel) => (sel === "[data-consent-open]" ? [settingsLink] : []),
+    querySelector: (sel) => (sel === "script[data-ga-id]" ? { getAttribute: () => gaId } : null),
     get cookie() { return cookies; },
     set cookie(v) { cookieWrites.push(v); },
   };
@@ -85,6 +87,14 @@ test("Accept loads GA once, analytics only, and remembers it", () => {
   assert.equal(p.gaScripts().length, 1, "not loaded twice");
 });
 
+test("no or invalid measurement ID: Accept loads nothing", () => {
+  for (const gaId of ["", "{{ site.gaMeasurementId }}", "UA-123"]) {
+    const p = page({ gaId });
+    p.api.accept();
+    assert.equal(p.gaScripts().length, 0, JSON.stringify(gaId));
+  }
+});
+
 test("off the live site (deploy previews, localhost), Accept loads nothing", () => {
   for (const hostname of ["deploy-preview-5--pauseai-australia.netlify.app", "localhost"]) {
     const p = page({ hostname });
@@ -127,21 +137,21 @@ test("Cookie settings is shown by the script and reopens the banner with focus",
 });
 
 test("declining after accepting: consent update, GA cookies cleared, reload", () => {
-  const p = page({ stored: "granted", cookies: "_ga=GA1.1.1; _ga_VRJ4J53FC8=GS1; _gid=x; other=1" });
+  const p = page({ stored: "granted", cookies: "_ga=GA1.1.1; _ga_TEST123=GS1; _gid=x; other=1" });
   p.settingsLink.onclick({ preventDefault() {} });
   p.api.decline();
   assert.equal(p.store.get(STORAGE_KEY), "denied");
   assert.deepEqual(p.pushed().at(-1), ["consent", "update", { analytics_storage: "denied" }]);
   assert.equal(p.win.location.reloaded, 1);
   assert.ok(p.cookieWrites.some((c) => c.startsWith("_ga=;") && c.includes("domain=.pauseai.org.au")));
-  assert.ok(p.cookieWrites.some((c) => c.startsWith("_ga_VRJ4J53FC8=;")));
+  assert.ok(p.cookieWrites.some((c) => c.startsWith("_ga_TEST123=;")));
   assert.ok(p.cookieWrites.some((c) => c.startsWith("_gid=;")));
   assert.ok(!p.cookieWrites.some((c) => c.startsWith("other=")), "other cookies untouched");
 });
 
 test("returning visitor who declined: leftover GA cookies are cleared", () => {
-  const p = page({ stored: "denied", cookies: "_ga_VRJ4J53FC8=GS1" });
-  assert.ok(p.cookieWrites.some((c) => c.startsWith("_ga_VRJ4J53FC8=;")));
+  const p = page({ stored: "denied", cookies: "_ga_TEST123=GS1" });
+  assert.ok(p.cookieWrites.some((c) => c.startsWith("_ga_TEST123=;")));
   assert.equal(p.gaScripts().length, 0);
 });
 

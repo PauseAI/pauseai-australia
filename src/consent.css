@@ -3,6 +3,6 @@
 .consent-banner p { margin:0; max-width:36rem; }
 .consent-actions { display:flex; gap:.5rem; }
 .consent-btn { font:inherit; font-weight:600; padding:.5rem 1.25rem; border-radius:5px; border:2px solid var(--accent, #e67e22); background:transparent; color:inherit; cursor:pointer; }
-.consent-btn-primary { background:var(--accent, #e67e22); color:#fff; }
+.consent-btn-primary { background:var(--accent, #e67e22); color:#000; }
 .consent-btn:focus-visible { outline:3px solid var(--fg, #1d1d1f); outline-offset:2px; }
-.link-button { font:inherit; color:var(--accent, #e67e22); background:none; border:0; padding:0; text-decoration:underline; cursor:pointer; }
+.link-button { font:inherit; color:inherit; background:none; border:0; padding:0; text-decoration:underline; cursor:pointer; }

@@ -43,11 +43,44 @@ Then open http://localhost:8080.
 
 ## Analytics
 
-Visits are counted in PauseAI's Google Analytics property (`G-VRJ4J53FC8`, the same one as pauseai.info), loaded directly by `src/consent.js`. It only loads after a visitor clicks **Accept** on the cookie banner; until then, or after **Decline**, no analytics script runs and no analytics cookie is set. Visitors can change their choice from **Cookie settings** in the footer. Only the live site reports: deploy previews and `localhost` show the banner but never load Google Analytics.
+### What's tracked
 
-To see this site's traffic in Google Analytics, filter reports by hostname `pauseai.org.au`. UTM parameters on links and QR codes (e.g. `?utm_source=flyer&utm_medium=qr`) are recorded when the visitor accepts on the page they arrived at.
+The site counts visits with Google Analytics 4, **only for visitors who click Accept** on the cookie banner. Until then, or after **Decline**, no analytics script runs and no analytics cookie is set. Visitors can change their mind from **Cookie settings** in the footer. Advertising features (ad storage, ad personalisation, Google signals) are off.
 
-`npm test` builds the site and runs the tests in `test/`.
+For visitors who accept, Google Analytics records the pages they view, roughly where they are (country and city, from their IP address), their device and browser, and how they arrived: the site or search engine they came from, and any UTM tags on the link (see below). Visitors who decline aren't counted, so the numbers are lower than the real number of visitors.
+
+Only the live site (pauseai.org.au) reports. Netlify deploy previews and a copy running on your computer show the banner but never send anything.
+
+### Seeing the numbers
+
+The data goes to PauseAI Australia's own Google Analytics property. Ask PauseAI Global's infrastructure team for **Viewer** access (it's added to your Google account).
+
+1. Open [Google Analytics](https://analytics.google.com/) and pick the pauseai.org.au property.
+2. **Reports → Acquisition → Traffic acquisition** shows where visits came from.
+3. To see your QR codes and campaigns, click the dropdown above the first column (it says **Session primary channel group**) and choose **Session campaign**, or **Session source / medium** to see each source.
+4. Set the date range at the top right. New visits take a day or so to appear in reports; **Reports → Realtime** shows the last 30 minutes, which is handy for testing a new QR code.
+
+### UTM links for QR codes
+
+Add UTM tags to any link you print or post, so you can see which ones bring people in. For example:
+
+```
+https://pauseai.org.au/?utm_source=flyer&utm_medium=qr&utm_campaign=canberra-protest-2026-03
+```
+
+- `utm_source`: where the link appears: `flyer`, `poster`, `stall`, `instagram`, `newsletter`.
+- `utm_medium`: what kind of link: `qr` for QR codes, `social` for social posts, `email` for emails.
+- `utm_campaign`: which event or push: lowercase with dashes, e.g. `canberra-protest-2026-03`.
+
+Keep the values lowercase and reuse the same words each time, or the reports will split them. Google's [Campaign URL Builder](https://ga-dev-tools.google/ga4/campaign-url-builder/) builds the link for you; then make the QR code from it. Test it by scanning, clicking **Accept**, and checking **Realtime**.
+
+A visit is attributed to the campaign only if the visitor accepts on the page the link took them to. If they browse elsewhere first, the tags are lost.
+
+### For developers
+
+- The measurement ID is set in one place, `src/_data/site.json` (`gaMeasurementId`). Change it there to send data to a different property.
+- The banner and loading logic are in `src/consent.js` and `src/consent.css`.
+- `npm test` builds the site and runs the tests in `test/`. Netlify runs it on every deploy.
 
 ## Domains
 
