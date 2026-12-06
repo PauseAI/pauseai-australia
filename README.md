@@ -53,9 +53,9 @@ Only the live site (pauseai.org.au) reports. Netlify deploy previews and a copy 
 
 ### Seeing the numbers
 
-The data goes to PauseAI Australia's own Google Analytics property. Ask PauseAI Global's infrastructure team for **Viewer** access (it's added to your Google account).
+The data goes to the **PauseAI Australia (pauseai.org.au)** property (measurement ID `G-PWL3P45S47`) in PauseAI's Google Analytics account. Ask PauseAI Global's infrastructure team for **Viewer** access (it's added to your Google account).
 
-1. Open [Google Analytics](https://analytics.google.com/) and pick the pauseai.org.au property.
+1. Open [Google Analytics](https://analytics.google.com/) and pick **PauseAI Australia (pauseai.org.au)**.
 2. **Reports → Acquisition → Traffic acquisition** shows where visits came from.
 3. To see your QR codes and campaigns, click the dropdown above the first column (it says **Session primary channel group**) and choose **Session campaign**, or **Session source / medium** to see each source.
 4. Set the date range at the top right. New visits take a day or so to appear in reports; **Reports → Realtime** shows the last 30 minutes, which is handy for testing a new QR code.
