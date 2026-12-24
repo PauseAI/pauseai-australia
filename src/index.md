@@ -36,7 +36,21 @@ If you’re in Australia, you can help:
 - [Attend an event](https://lu.ma/PauseAIAustralia)
 - [Contact Australian politicians](https://www.australiansforaisafety.com.au/advocacy/contact-politicians?utm_source=pauseai-australia)
 - Talk to your friends and family about AI risk
-- Donate to support our work via **PayID 85692218938**
+- Donate to support our work:
+  <div class="payid-donation" role="group" aria-label="Donate using PayID">
+    <div class="payid-row">
+      <span>PayID (ABN): <strong id="payid-number" tabindex="-1">85692218938</strong></span>
+      <button id="copy-payid" class="payid-copy" type="button" aria-label="Copy PayID" hidden>Copy</button>
+    </div>
+    <p id="payid-status" class="payid-status" role="status"></p>
+    <details class="payid-help">
+      <summary>How to donate with PayID</summary>
+      <p>Open your banking app, choose Pay someone, then PayID. Select ABN and enter <strong>85692218938</strong>. Choose your donation amount and check the recipient name shown by your bank before confirming.</p>
+      <p><a href="https://www.auspayplus.com.au/solutions/payid-faqs" target="_blank" rel="noopener noreferrer">About PayID</a> — pay from your bank account without needing a BSB and account number.</p>
+    </details>
+  </div>
+
+<script src="/payid.js" defer></script>
 
 ## Connect with PauseAI Australia
 
